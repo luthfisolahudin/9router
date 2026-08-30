@@ -674,6 +674,9 @@ export class AntigravityExecutor extends BaseExecutor {
     }
 
     const normalizedContents = finalContents ? normalizeGeminiContents(finalContents) : undefined;
+    if (contents && normalizedContents.length === 0) {
+      throw new Error("Antigravity request has no usable content after normalization");
+    }
 
     const transformedRequest = {
       ...requestWithoutTools,
