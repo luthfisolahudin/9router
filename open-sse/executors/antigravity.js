@@ -673,10 +673,12 @@ export class AntigravityExecutor extends BaseExecutor {
       generationConfig.maxOutputTokens = outputCap;
     }
 
+    const normalizedContents = finalContents ? normalizeGeminiContents(finalContents) : undefined;
+
     const transformedRequest = {
       ...requestWithoutTools,
       generationConfig,
-      ...(finalContents && { contents: finalContents }),
+      ...(normalizedContents && { contents: normalizedContents }),
       ...(tools && { tools }),
       sessionId,
       safetySettings: undefined,
