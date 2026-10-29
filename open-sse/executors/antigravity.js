@@ -673,15 +673,14 @@ export class AntigravityExecutor extends BaseExecutor {
       generationConfig.maxOutputTokens = outputCap;
     }
 
-    const normalizedContents = finalContents ? normalizeGeminiContents(finalContents) : undefined;
-    if (contents && normalizedContents.length === 0) {
+    if (finalContents && finalContents.length === 0) {
       throw new Error("Antigravity request has no usable content after normalization");
     }
 
     const transformedRequest = {
       ...requestWithoutTools,
       generationConfig,
-      ...(normalizedContents && { contents: normalizedContents }),
+      ...(finalContents && { contents: finalContents }),
       ...(tools && { tools }),
       sessionId,
       safetySettings: undefined,
