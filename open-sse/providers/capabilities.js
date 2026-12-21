@@ -953,7 +953,7 @@ function isCommandCodeTextOnly(model) {
 }
 export function getCapabilitiesForModel(provider, model, catalogProvider = provider) {
   if (!model) return { ...DEFAULT_CAPABILITIES };
-  return clearChatOnlyCaps(baseCapabilitiesForModel(provider, model), provider, model);
+  return clearChatOnlyCaps(baseCapabilitiesForModel(provider, model, catalogProvider), catalogProvider, model);
 }
 
 // Embedding and TTS ids inherit chat patterns by name: "Qwen/Qwen3-Embedding-8B"
@@ -981,7 +981,7 @@ function clearChatOnlyCaps(caps, provider, model) {
   return out;
 }
 
-function baseCapabilitiesForModel(provider, model) {
+function baseCapabilitiesForModel(provider, model, catalogProvider) {
   if (!model) return { ...DEFAULT_CAPABILITIES };
 
   // Canonical exact lookup strips vendor prefix: "anthropic/claude-opus-4.7" -> "claude-opus-4.7".

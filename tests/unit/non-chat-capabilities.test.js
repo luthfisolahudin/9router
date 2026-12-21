@@ -33,6 +33,8 @@ describe("non-chat models do not inherit chat capabilities", () => {
     try {
       const caps = getCapabilitiesForModel("gemini", "gemini-embedding-001");
       expect(caps.contextWindow).toBe(2048);
+      const aliased = getCapabilitiesForModel("custom-provider", "gemini-embedding-001", "gemini");
+      expect(aliased.contextWindow).toBe(2048);
       expect(caps.maxOutput).toBe(1);
       expect(caps.reasoning).toBe(false);
     } finally {
