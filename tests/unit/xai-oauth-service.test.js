@@ -1,10 +1,15 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { mockUndiciFetch } from "./mock-undici-fetch.js";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 describe("xai/oauth service", () => {
+  let fetch;
+  afterEach(() => vi.unstubAllGlobals());
   beforeEach(() => {
     vi.resetModules();
     vi.restoreAllMocks();
-    vi.stubGlobal("fetch", vi.fn());
+    fetch = vi.fn();
+    mockUndiciFetch(fetch);
+    vi.stubGlobal("fetch", fetch);
   });
 
   it("validates discovered endpoints are https x.ai URLs", async () => {

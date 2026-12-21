@@ -1,3 +1,4 @@
+import { mockUndiciFetch } from "./mock-undici-fetch.js";
 /**
  * Generic OAuth2 token refresh — config-driven profiles.
  *
@@ -17,7 +18,7 @@ function mockFetchOnce(payload, { ok = true, status = 200 } = {}) {
     json: () => Promise.resolve(payload),
     text: () => Promise.resolve(JSON.stringify(payload)),
   });
-  global.fetch = fn;
+  mockUndiciFetch(fn);
   return fn;
 }
 

@@ -1,3 +1,4 @@
+import { mockUndiciFetch } from "./mock-undici-fetch.js";
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 
 const originalFetch = global.fetch;
@@ -33,7 +34,7 @@ describe("Kiro external_idp (CLIProxyAPI) import and refresh", () => {
         expires_in: 3600,
       }),
     });
-    global.fetch = fetchMock;
+    mockUndiciFetch(fetchMock);
 
     const { refreshKiroToken } = await import("../../open-sse/services/tokenRefresh.js");
     const result = await refreshKiroToken("old-refresh-token", {
@@ -77,9 +78,9 @@ describe("Kiro external_idp (CLIProxyAPI) import and refresh", () => {
   });
 
   it("rejects external_idp refresh endpoints outside Microsoft login", async () => {
-    const { refreshKiroToken } = await import("../../open-sse/services/tokenRefresh.js");
     const fetchMock = vi.fn();
-    global.fetch = fetchMock;
+    mockUndiciFetch(fetchMock);
+    const { refreshKiroToken } = await import("../../open-sse/services/tokenRefresh.js");
 
     const result = await refreshKiroToken("old-refresh-token", {
       authMethod: "external_idp",

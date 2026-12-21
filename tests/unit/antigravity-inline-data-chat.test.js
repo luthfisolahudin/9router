@@ -40,7 +40,11 @@ describe("Antigravity inline data validation in chat", () => {
 
     expect(executeMock).toHaveBeenCalledOnce();
     const outbound = executeMock.mock.calls[0][0].body[field][0].content;
-    expect(outbound).toContainEqual({ type, text: "# Hướng dẫn" });
+    if (provider === "claude-code") {
+      expect(outbound).toBe("Read:\n# Hướng dẫn");
+    } else {
+      expect(outbound).toContainEqual({ type, text: "# Hướng dẫn" });
+    }
     expect(JSON.stringify(outbound)).not.toContain("image_url");
   });
 

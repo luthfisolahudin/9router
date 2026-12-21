@@ -1,3 +1,4 @@
+import { mockUndiciFetch } from "./mock-undici-fetch.js";
 /**
  * Unit tests for Codex (OpenAI) refresh token mechanism
  *
@@ -27,7 +28,7 @@ describe("Codex Refresh Token", () => {
       ok: true,
       json: () => Promise.resolve(payload),
     });
-    global.fetch = fetchMock;
+    mockUndiciFetch(fetchMock);
     return fetchMock;
   }
 

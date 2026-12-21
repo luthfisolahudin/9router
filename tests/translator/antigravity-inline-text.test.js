@@ -1,13 +1,14 @@
 import { describe, expect, it } from "vitest";
 import "./registerAll.js";
+import { antigravityToOpenAIRequest } from "../../open-sse/translator/request/antigravity-to-openai.js";
 import { translateRequest } from "../../open-sse/translator/index.js";
 import { FORMATS } from "../../open-sse/translator/formats.js";
 
 const documentText = "# Hướng dẫn 🌿\nNội dung tiếng Việt";
 const encodedDocument = Buffer.from(documentText, "utf8").toString("base64");
 
-function translateInline(mimeType, data, target = FORMATS.OPENAI) {
-  const body = {
+function inlineBody(mimeType, data) {
+  return {
     userAgent: "antigravity",
     request: {
       contents: [{
@@ -20,6 +21,10 @@ function translateInline(mimeType, data, target = FORMATS.OPENAI) {
       }],
     },
   };
+}
+
+function translateInline(mimeType, data, target = FORMATS.OPENAI) {
+  const body = inlineBody(mimeType, data);
   return translateRequest(FORMATS.ANTIGRAVITY, target, "test-model", body, true, {}, "openai");
 }
 
@@ -34,12 +39,15 @@ describe("Antigravity inline text attachments", () => {
     "application/yaml",
     "application/x-yaml",
   ])("decodes %s as UTF-8 text while preserving adjacent parts", (mime) => {
-    const out = translateInline(mime, encodedDocument);
+    // Verify block boundaries before the fork flattens text-only OpenAI turns.
+    const out = antigravityToOpenAIRequest("test-model", inlineBody(mime, encodedDocument), true);
     expect(out.messages[0].content).toEqual([
       { type: "text", text: "Read this file:" },
       { type: "text", text: documentText },
       { type: "text", text: "End of file." },
     ]);
+    expect(translateInline(mime, encodedDocument).messages[0].content)
+      .toBe(`Read this file:\n${documentText}\nEnd of file.`);
   });
 
   it.each([
@@ -79,7 +87,7 @@ describe("Antigravity inline text attachments", () => {
 
   it("honors a declared text charset", () => {
     const out = translateInline('text/plain; charset="iso-8859-1"', Buffer.from("café", "latin1").toString("base64"));
-    expect(out.messages[0].content[1]).toEqual({ type: "text", text: "café" });
+    expect(out.messages[0].content).toBe("Read this file:\ncafé\nEnd of file.");
   });
 
   it("rejects unsupported binary attachments instead of mislabeling them or dropping them", () => {
