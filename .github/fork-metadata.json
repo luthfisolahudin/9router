@@ -1,8 +1,8 @@
 {
   "upstream_repo": "https://github.com/decolua/9router.git",
-  "base_tag": "v0.5.123",
-  "base_commit": "5ae63d22847e07042e235b40e1d926b65e509013",
-  "synced_tag": "v0.5.123",
-  "synced_commit": "5ae63d22847e07042e235b40e1d926b65e509013",
-  "last_sync_utc": "2026-11-25T05:43:10+07:00"
+  "base_tag": "v0.6.3",
+  "base_commit": "44e0aa4ffabc1ea8665b12a5de2a5bfb127a9cfd",
+  "synced_tag": "v0.6.3",
+  "synced_commit": "44e0aa4ffabc1ea8665b12a5de2a5bfb127a9cfd",
+  "last_sync_utc": "2026-12-21T22:26:46Z"
 }

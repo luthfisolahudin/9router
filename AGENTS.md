@@ -52,9 +52,8 @@ node scripts/fork/verify-patches.mjs                     # every fork behavior p
 > The `pnpm -C tests exec vitest` form replaces the `cd app && npx vitest` commands in upstream's
 > `tests/translator/AGENTS.md` (`pnpm -C tests exec vitest run translator/`).
 >
-> Six files / 22 tests stay red on pure upstream (fetch-stub tests that no longer match the transport).
-> They are enumerated in `scripts/fork/known-red.json`; `test-gate.mjs` absorbs exactly those and fails
-> on anything else. Never add a fork regression to that file. `translator/real/*.real.test.js` make live
+> The v0.6.3 baseline in `scripts/fork/known-red.json` is empty. Every failure blocks release.
+> Never add a fork regression to that file. `translator/real/*.real.test.js` make live
 > provider calls and skip without credentials.
 - Regression baselines: `tests/__baseline__/verify-*.mjs` compare against committed snapshots (providers, aliases, OAuth URLs). Run these after touching provider registry / alias logic.
 

@@ -30,16 +30,16 @@ the source of truth for both the sync automation and the release pipeline's imag
 |---|---|---|
 | antigravity | Normalize contents to drop empty reasoning-only turns; reject empty normalized history | Upstream accepted empty reasoning-only turns, which broke the owner's client sessions. Upstream now wires `normalizeGeminiContents(rawContents, model)` into the executor itself; the fork keeps only the "no usable content after normalization" rejection (its duplicate model-less normalize pass was dropped — it would undo upstream's Gemini 4 `functionResponse` ordering). |
 | Dockerfile | Use default registries (Alpine CDN, npmjs) — no CN mirrors | Mirrors are unreliable from GitHub runners (caused repeated build failures); nothing fetches packages at runtime, so they buy nothing here. |
-| Containerfile | Fork-owned build file on `node:26.13.1-slim` (upstream's `Dockerfile` is deleted) | glibc base for prebuilt native bindings, pinned pnpm installed with npm (Node 26 has no corepack), reproducible frozen installs, HEALTHCHECK, OCI labels. Upstream Dockerfile changes conflict as modify/delete → `git rm Dockerfile` and port meaningful fixes by hand. |
+| Containerfile | Fork-owned build file on `node:26.15.1-slim` (upstream's `Dockerfile` is deleted) | glibc base for prebuilt native bindings, pinned pnpm installed with npm (Node 26 has no corepack), reproducible frozen installs, HEALTHCHECK, OCI labels. Upstream Dockerfile changes conflict as modify/delete → `git rm Dockerfile` and port meaningful fixes by hand. |
 | tests | Golden `url-header` snapshots normalize app version (`<APP_VERSION>` placeholders) and per-request UUIDs | Version bumps and random per-call headers must not break the fork's golden header lock on every sync. |
 | infra | Everything under `.github/workflows/fork-*`, `scripts/fork/`, `.agents/skills/sync-upstream/` | Fork CI/CD and sync automation (see below). Upstream will never ship these. |
 
-**Patch verdicts, re-evaluated against upstream v0.5.123 (2026-11-25):** the **antigravity**,
+**Patch verdicts, re-evaluated against upstream v0.6.3 (2026-12-22):** the **antigravity**,
 **Dockerfile**, and **Containerfile** behavior patches remain necessary — no upstream equivalent.
 This sync's outcomes:
 
 - **antigravity executor normalization — KEEP (unchanged).** Upstream still owns
-  `normalizeGeminiContents(rawContents, model)`; only the empty-normalized-history rejection remains
+  `normalizeGeminiContents(rawContents, model)`; only the empty-history rejection after upstream Claude processing remains
   divergent.
 - **antigravity client fingerprint — upstream-owned.** `open-sse/providers/shared.js` is
   byte-identical to upstream (`antigravity/hub/2.33.0 darwin/arm64`); no fork override.
@@ -60,14 +60,12 @@ This sync's outcomes:
   byte-identical to upstream; the fork keeps its no-forged-signature regression test.
 - **undici 8.x upgrade — DROPPED (upstream-equivalent, newer).** Upstream's `94f141dd` returned to
   `undici@7.30.2` because 8.x needs Node >= 22.19 while the published CLI supports Node 20.18.1+;
-  the fork now matches, with upstream's `engines.node` floor restored.
+  the fork stays on 7.x with upstream's `engines.node` floor restored.
 
-Upstream-inherited reds examined this sync (the exercised code is byte-identical to upstream):
-`claude-header-forwarding`, `codex-refresh-token`, `kiro-external-idp`, `qoder-proxy-replay`,
-`token-refresh-generic`, and `xai-oauth-service` — 22 tests that stub `globalThis.fetch`, which
-upstream's transport no longer uses (it fetches through its own undici instance). The collection
-failures for `nvidia-params` (`node:test`) and `opencode-executor-proxy-forwarding` (vitest 5 mock
-hoisting) were fixed in the fork's suite.
+All ten patches in the fork ledger remain in place. Custom provider aliases now flow through
+the catalog lookup for both chat and non-chat models. The six transport suites stub undici
+directly and verify the dispatcher used for signed requests. Their 22 former failures have
+been removed from the test baseline.
 
 Re-run this evaluation every sync per the `fork-stewardship` skill; drop a patch only on verified
 upstream equivalence.
@@ -91,9 +89,8 @@ per-patch inventory (files, code markers, focused tests).
 - **`scripts/fork/patches.json` + `verify-patches.mjs`** — the patch ledger. Every behavior patch lists
   its files, code markers, and focused tests; the script fails if a marker or test disappears. Two
   client-only OAuth guards are marker-only and say so in the manifest.
-- **`scripts/fork/test-gate.mjs` + `known-red.json`** — runs the full suite and absorbs exactly the 22
-  upstream-inherited fetch-stub failures in six files. Any other failure fails the gate; a baseline
-  entry that starts passing is reported so it can be pruned.
+- **`scripts/fork/test-gate.mjs` + `known-red.json`** — runs the full suite. The baseline is empty
+  as of v0.6.3, so every failure blocks release.
 - **`scripts/fork/setup-git.sh`** — enables `rerere` and `zdiff3` in a local clone.
 
 ```bash
@@ -119,7 +116,7 @@ mise exec -- node scripts/fork/test-gate.mjs    # full suite + baseline
   dependency versions must be published ≥7 days before they can be resolved. **Strict**: when
   upstream bumps a dep to a too-fresh version, the sync install fails until it ages out — wait and
   re-run; do not waive. Dependency lifecycle scripts run only for the `allowBuilds` allowlist.
-- **Node**: Node 26.13.1 LTS (`.node-version`); CI (`node-version-file`),
+- **Node**: Node 26.15.1 LTS (`.node-version`); CI (`node-version-file`),
   local (mise reads the idiomatic version file), and the container image all match that exact pin.
 - **Release audit gate**: `pnpm audit --prod --audit-level high` fails the release on high/critical
   advisories in shipped dependencies.
